@@ -17,6 +17,7 @@ Tout est codé à la main en Python 3, **sans bibliothèque de cryptographie** (
 | 3 | `rsa_jouet.py` | RSA jouet codé à la main : clés, chiffrer, déchiffrer, casser un petit RSA |
 | 3 | `empreintes.py` | Empreintes SHA-256 d'un texte ou d'un fichier, comparaison, recherche d'un mot de passe |
 | 3 | `tp3_challenge.py` | Les trois questions du challenge du TP3 |
+| 4 | `tp4_enquete.py` | Enquête « L'interro a fuité » : score de la trace contre chaque suspect, puis déchiffrement |
 
 ## Lancer l'outil
 
@@ -53,6 +54,9 @@ python empreintes.py fichier cesar.py
 python empreintes.py comparer a.txt b.txt
 python empreintes.py mdp EMPREINTE       # bonus : retrouver un mot de passe de 4 lettres
 python tp3_challenge.py                  # challenge du TP3
+
+pip install opencv-python                # une seule fois
+python tp4_enquete.py                    # enquête du TP4 (trace.png + dossier suspects/)
 ```
 
 Convention de la brique 1 : lettres majuscules A à Z, sans espaces ni accents.
@@ -94,6 +98,32 @@ Si la longueur est inconnue, on essaie L = 2 à 10, on compte les petits mots fr
 **SHA-256** (`empreintes.py`, avec la bibliothèque standard `hashlib`).
 - Empreinte d'un texte, et d'un fichier lu par morceaux de 64 Ko. Comparer deux fichiers revient à comparer leurs deux empreintes : identiques ou modifiés.
 - Bonus : l'empreinte ne se « déchiffre » pas, mais un mot de passe de 4 lettres majuscules n'offre que 26⁴ = 456 976 possibilités. On les essaie toutes (AAAA, AAAB… ZZZZ), on hache chaque essai et on garde celui qui a la même empreinte.
+
+## Brique 4 : l'enquête « L'interro a fuité »
+
+**Méthode** (`tp4_enquete.py`). La trace relevée sur la clé USB est comparée à l'empreinte complète de chaque suspect avec le score du sujet :
+1. la trace est réduite de moitié, puis **tournée** de −60° à +60° (par pas de 3°), car elle est penchée ;
+2. à chaque angle, on la **fait glisser** sur l'empreinte (`matchTemplate`) et on mesure la ressemblance de 0 à 1 ;
+3. on garde le **meilleur** score. On compare seulement le **centre** de la trace, car le fond gris de la clé USB fausserait le résultat.
+
+**Décision.** Seuil = **0,60**. Si le meilleur score dépasse 0,60, ce suspect est le coupable : sa clé est la clé de Vigenère qui déchiffre le message (`vigenere.py`), et la phrase se termine par « LE CODE EST … ».
+Si aucun score ne dépasse 0,60, personne n'a ce doigt et la réponse est `INCONNU`.
+
+### Tableau de tous les scores
+
+| Suspect | Clé | Score |
+|---|---|---|
+| (à remplir avec le résultat du programme) | | |
+
+Seuil utilisé : 0,60.
+
+### Le piège rencontré
+
+(à expliquer avec tes mots : faux jumeau, une empreinte très ressemblante mais avec un score plus bas, ou faux doigt, aucun score au-dessus de 0,60. Indiquer les scores que tu as observés.)
+
+### Empreinte annotée (bonus)
+
+(Mettre ici l'image de l'empreinte du coupable avec l'endroit où la trace a été prise.)
 
 ## Captures d'écran
 
