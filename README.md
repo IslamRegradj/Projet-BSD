@@ -1,73 +1,79 @@
-# CryptoBox : TP2, Vigenère et casseur (BSD, USTHB)
+# CryptoBox (BSD, USTHB), équipe 52
 
-Projet de la matière **Bio & Sécurisation des Données** (équipe 52).
-Cette brique ajoute à CryptoBox le chiffrement de Vigenère (partie A) et un casseur automatique (partie B).
+Outil construit brique par brique dans la matière **Bio & Sécurisation des Données**.
 Tout est codé à la main en Python 3, **sans bibliothèque de cryptographie** (seulement `sys` et `unicodedata`).
 
 ## Contenu du dépôt
 
-| Fichier | Rôle |
-|---|---|
-| `vigenere.py` | chiffrer et déchiffrer avec Vigenère (partie A) |
-| `casseur_vigenere.py` | retrouver la clé sans la connaître (partie B) et bonus à longueur inconnue |
-| `textes/casseur.txt` | texte chiffré du sujet, clé de 6 lettres |
-| `textes/bonus.txt` | texte chiffré du bonus, longueur de clé inconnue |
+| Brique | Fichier | Rôle |
+|---|---|---|
+| 1 | `cesar.py` | César : chiffrer, déchiffrer, force brute (25 clés) |
+| 1 | `substitution.py` | Substitution avec une clé de 26 lettres |
+| 1 | `transposition.py` | Transposition par colonnes avec mot-clé |
+| 1 | `message_trois_couches.py` | Challenge : retirer les trois couches du message de l'équipe |
+| 2 | `vigenere.py` | Vigenère : chiffrer et déchiffrer |
+| 2 | `casseur_vigenere.py` | Casseur de Vigenère par fréquences, et bonus à longueur inconnue |
+| 2 | `textes/` | Textes chiffrés du TP2 |
 
 ## Lancer l'outil
 
-Python 3 suffit, rien à installer.
+Python 3 suffit, rien à installer. Sans argument, chaque module lance ses tests.
 
 ```bash
-python vigenere.py test                              # les 2 vecteurs de test du sujet
-python vigenere.py chiffrer CLE "ATTAQUE A L'AUBE"   # chiffrer
-python vigenere.py dechiffrer CLE "CEXCBYG L P'CFFG" # déchiffrer
+python cesar.py                          # test : BONJOUR k=3 donne ERQMRXU
+python cesar.py chiffrer 3 BONJOUR
+python cesar.py dechiffrer 3 ERQMRXU
+python cesar.py brute ERQMRXU            # force brute : les 25 clés
 
-python casseur_vigenere.py textes/casseur.txt 6      # casseur, longueur de clé connue (6)
-python casseur_vigenere.py textes/bonus.txt          # bonus, longueur inconnue (essai de 2 à 10)
+python substitution.py chiffrer QWERTYUIOPASDFGHJKLZXCVBNM ATTAQUE
+python substitution.py dechiffrer QWERTYUIOPASDFGHJKLZXCVBNM QZZQJXT
+
+python transposition.py chiffrer PORTE RENDEZVOUSAMIDI
+python transposition.py dechiffrer PORTE ESIEVMRZANOIDUD
+
+python message_trois_couches.py          # challenge du TP1
+
+python vigenere.py test
+python vigenere.py chiffrer CLE "ATTAQUE A L'AUBE"
+python casseur_vigenere.py textes/casseur.txt 6
+python casseur_vigenere.py textes/bonus.txt
 ```
 
-## Partie A : comment fonctionne Vigenère
+Convention de la brique 1 : lettres majuscules A à Z, sans espaces ni accents.
 
-Chaque lettre est remplacée par la lettre décalée, mais le décalage change à chaque lettre : c'est la lettre de la clé, répétée.
-On numérote l'alphabet A = 0, B = 1 … Z = 25.
+## Brique 1 : les trois chiffrements classiques
 
-- chiffrer : `C = (M + K) mod 26`
-- déchiffrer : `M = (C − K) mod 26` (le `% 26` de Python gère le cas négatif)
+**César.** On décale chaque lettre de k places : `C = (M + k) mod 26` (A = 0 … Z = 25).
+Pour déchiffrer, on décale de −k. Il n'y a que 25 clés, donc `force_brute` les teste toutes et on lit la ligne qui a du sens.
 
-Le code suit les trois conventions du sujet :
-1. `normaliser()` passe tout en majuscules et retire les accents (décomposition Unicode puis suppression des accents).
-2. Espaces, chiffres et ponctuation sont recopiés tels quels.
-3. L'indice `i` de la clé n'est incrémenté **que lorsqu'on traite une lettre**, donc la clé « saute » les espaces, virgules et chiffres.
+**Substitution.** La clé est un alphabet mélangé : A devient la 1re lettre de la clé, B la 2e, etc.
+`verifier_cle` refuse une clé qui n'a pas 26 lettres distinctes. Pour déchiffrer, on cherche la **position** de la lettre chiffrée dans la clé (`cle.index`) : cette position donne la lettre claire.
 
-Tests du sujet (tous deux réussis) :
-- clé `CLE` : `ATTAQUE A L'AUBE` donne `CEXCBYG L P'CFFG`
-- clé `TP` : `LA CLE, 14H` donne `EP VAX, 14W`
+**Transposition par colonnes.** On écrit le message en lignes sous le mot-clé (dernière ligne complétée par des `X`),
+on numérote les colonnes dans l'ordre alphabétique des lettres du mot-clé (à lettres égales, la colonne de gauche d'abord),
+puis on lit chaque colonne de haut en bas. Pour déchiffrer, on redécoupe le chiffré en colonnes de même hauteur, on les replace à leur position d'origine et on lit ligne par ligne.
 
-## Partie B : comment fonctionne le casseur
+**Le message à trois couches.** Le message est chiffré dans l'ordre transposition, César, substitution.
+On retire donc les couches dans l'ordre inverse : substitution, puis César (clé inconnue, on teste les 25 clés), puis transposition.
+Une seule des 25 lignes produit un mot lisible, et ses 8 premières lettres forment le flag.
 
-Si la clé a L lettres, les lettres numéro 1, 1+L, 1+2L… sont toutes décalées par **la même lettre de clé** :
-chaque colonne est donc un simple chiffre de César. Pour chaque colonne :
+## Brique 2 : Vigenère et son casseur
 
-1. on garde seulement les lettres du texte (`garder_lettres`) ;
-2. on découpe en L colonnes avec `lettres[j::L]` ;
-3. on cherche la lettre la plus fréquente : en français c'est un **E**, donc c'est un E chiffré ;
-4. décalage = (lettre trouvée − E) mod 26 ; la lettre de clé est la lettre de rang ce décalage ;
-5. on assemble les L lettres pour obtenir la clé, puis on **vérifie** en déchiffrant avec la partie A : le texte doit être lisible.
+**Vigenère.** Chaque lettre est décalée par la lettre de clé correspondante, la clé étant répétée : `C = (M + K) mod 26`, `M = (C − K) mod 26`.
+La clé n'avance que sur les lettres (espaces, chiffres et ponctuation sont recopiés), les accents sont retirés et tout passe en majuscules.
 
-La méthode marche sur n'importe quel texte français assez long (environ 450 mots), car chaque colonne est alors assez grande pour que le E domine.
-
-### Bonus : longueur de clé inconnue
-
-On essaie L = 2 à 10. Pour chaque L on casse la clé, on déchiffre, puis on compte les petits mots français
-(LE, LA, LES, DE, DES, ET, UN, UNE, EST…). Un mauvais L donne du charabia (score très bas) ;
-on retient **la plus petite longueur** dont le score est proche du meilleur. Pour le texte du bonus, un seul L sort nettement du lot.
+**Casseur.** Si la clé a L lettres, les lettres 1, 1+L, 1+2L… sont décalées par la même lettre de clé : chaque colonne est un César.
+Dans chaque colonne, la lettre la plus fréquente est un E chiffré (français), ce qui donne le décalage et donc la lettre de clé.
+On vérifie en déchiffrant avec `vigenere.py` : le texte doit être lisible.
+Si la longueur est inconnue, on essaie L = 2 à 10, on compte les petits mots français (LE, LA, DE, ET…) et on retient la plus petite longueur lisible.
 
 ## Captures d'écran
 
-<!-- Ajouter ici : capture de `python vigenere.py test` et du résultat des deux casseurs.
+<!-- Ajouter ici les captures : tests de chaque module, force brute, casseur.
      Mettre les images dans un dossier captures/ puis : ![test](captures/test.png) -->
 
 ## Limites
 
-- Le casseur suppose un texte **français assez long** : sur un texte court, la lettre la plus fréquente d'une colonne peut ne pas être le E.
-- Pour le bonus, on teste seulement L de 2 à 10, comme demandé.
+- La brique 1 travaille uniquement sur des lettres A-Z sans espaces (convention du sujet).
+- La transposition ajoute des `X` de bourrage : au déchiffrement, ils restent à la fin du texte.
+- Le casseur suppose un texte français assez long (environ 450 mots).
