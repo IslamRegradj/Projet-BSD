@@ -111,15 +111,17 @@ Si aucun score ne dépasse 0,60, personne n'a ce doigt et la réponse est `INCON
 
 ### Tableau de tous les scores
 
-| Suspect | Clé | Score |
-|---|---|---|
-| (à remplir avec le résultat du programme) | | |
-
-Seuil utilisé : 0,60.
+| Suspect |   Clé   | Score |
+|---------|---------|-------|
+| Team 38 | ERABLE  | 0,38  |
+| Team 24 | NOYER   | 0,30  |
+| Team 41 | CYPRES  | 0,28  |
+| Team 4  | OLIVIER | 0,25  |
+| Team 52 (nous) | ANIS | 0,24 |
 
 ### Le piège rencontré
 
-(à expliquer avec tes mots : faux jumeau, une empreinte très ressemblante mais avec un score plus bas, ou faux doigt, aucun score au-dessus de 0,60. Indiquer les scores que tu as observés.)
+Piège rencontré : le faux doigt. Les scores de tous les suspects testés restent entre 0,24 et 0,38, bien en dessous du seuil de 0,60. Aucun suspect ne ressemble assez à la trace : elle n'appartient à personne de la promo. Il n'y a rien à déchiffrer, la réponse est INCONNU.
 
 ### Empreinte annotée (bonus)
 
@@ -127,8 +129,20 @@ Seuil utilisé : 0,60.
 
 ## Captures d'écran
 
-<!-- Ajouter ici les captures : tests de chaque module, force brute, casseur.
-     Mettre les images dans un dossier captures/ puis : ![test](captures/test.png) -->
+
+### Brique 1 : César, substitution, transposition
+![Tests brique 1](captures/brique1_tests.png)
+![César](captures/cesar_test.png)
+![Message à trois couches](captures/trois_couches.png)
+
+### Brique 2 : casseur de Vigenère
+![Casseur Vigenère](captures/casseur_vigenere.png)
+
+### Brique 3 : RSA jouet et SHA-256
+![TP3](captures/tp3_challenge.png)
+
+### Brique 4 : enquête
+![Scores TP4](captures/tp4_scores.png)
 
 ## Limites
 
