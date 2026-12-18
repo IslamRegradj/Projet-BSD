@@ -14,6 +14,9 @@ Tout est codé à la main en Python 3, **sans bibliothèque de cryptographie** (
 | 2 | `vigenere.py` | Vigenère : chiffrer et déchiffrer |
 | 2 | `casseur_vigenere.py` | Casseur de Vigenère par fréquences, et bonus à longueur inconnue |
 | 2 | `textes/` | Textes chiffrés du TP2 |
+| 3 | `rsa_jouet.py` | RSA jouet codé à la main : clés, chiffrer, déchiffrer, casser un petit RSA |
+| 3 | `empreintes.py` | Empreintes SHA-256 d'un texte ou d'un fichier, comparaison, recherche d'un mot de passe |
+| 3 | `tp3_challenge.py` | Les trois questions du challenge du TP3 |
 
 ## Lancer l'outil
 
@@ -37,6 +40,19 @@ python vigenere.py test
 python vigenere.py chiffrer CLE "ATTAQUE A L'AUBE"
 python casseur_vigenere.py textes/casseur.txt 6
 python casseur_vigenere.py textes/bonus.txt
+
+python rsa_jouet.py                      # tests du sujet (n=55, d=27, BSD -> 1 2 27...)
+python rsa_jouet.py cles 5 11 3          # fabriquer les clés
+python rsa_jouet.py chiffrer BSD 3 55    # chiffrer un mot lettre par lettre
+python rsa_jouet.py dechiffrer 27 55 1 2 27
+python rsa_jouet.py casser 55 3          # factoriser n et retrouver d
+
+python empreintes.py                     # tests SHA-256 du sujet
+python empreintes.py texte "abc"
+python empreintes.py fichier cesar.py
+python empreintes.py comparer a.txt b.txt
+python empreintes.py mdp EMPREINTE       # bonus : retrouver un mot de passe de 4 lettres
+python tp3_challenge.py                  # challenge du TP3
 ```
 
 Convention de la brique 1 : lettres majuscules A à Z, sans espaces ni accents.
@@ -67,6 +83,18 @@ Dans chaque colonne, la lettre la plus fréquente est un E chiffré (français),
 On vérifie en déchiffrant avec `vigenere.py` : le texte doit être lisible.
 Si la longueur est inconnue, on essaie L = 2 à 10, on compte les petits mots français (LE, LA, DE, ET…) et on retient la plus petite longueur lisible.
 
+## Brique 3 : RSA jouet et empreintes SHA-256
+
+**RSA jouet** (`rsa_jouet.py`, sans bibliothèque RSA ni `pow(m, e, n)`).
+- Clés : `n = p × q` et `φ = (p − 1) × (q − 1)`. On vérifie que `e` n'a aucun diviseur commun avec `φ` (aucun nombre de 2 à e ne divise à la fois e et φ), puis on cherche `d` en essayant d = 1, 2, 3… jusqu'à `(e × d) mod φ = 1`.
+- `puissance_mod(m, e, n)` : on part de `r = 1` et on répète e fois `r = (r × m) mod n`. Les nombres restent toujours plus petits que n.
+- Chiffrer : `c = mᵉ mod n`. Déchiffrer : `m = cᵈ mod n`. Pour un mot (A = 0 … Z = 25), chaque lettre est chiffrée seule, donc un mot de 8 lettres donne 8 nombres. Il faut `n > 25`.
+- Casser un petit RSA : on trouve `p` en testant les diviseurs 2, 3, 4… de `n`, on en déduit `q`, `φ` puis `d`, et on déchiffre. Cela marche parce que `n` est petit ; un vrai `n` de 2048 bits ne peut pas être factorisé ainsi.
+
+**SHA-256** (`empreintes.py`, avec la bibliothèque standard `hashlib`).
+- Empreinte d'un texte, et d'un fichier lu par morceaux de 64 Ko. Comparer deux fichiers revient à comparer leurs deux empreintes : identiques ou modifiés.
+- Bonus : l'empreinte ne se « déchiffre » pas, mais un mot de passe de 4 lettres majuscules n'offre que 26⁴ = 456 976 possibilités. On les essaie toutes (AAAA, AAAB… ZZZZ), on hache chaque essai et on garde celui qui a la même empreinte.
+
 ## Captures d'écran
 
 <!-- Ajouter ici les captures : tests de chaque module, force brute, casseur.
@@ -74,6 +102,7 @@ Si la longueur est inconnue, on essaie L = 2 à 10, on compte les petits mots fr
 
 ## Limites
 
+- Le RSA jouet n'est pas sûr : les nombres sont petits et il n'y a pas de bourrage, il sert uniquement à comprendre.
 - La brique 1 travaille uniquement sur des lettres A-Z sans espaces (convention du sujet).
 - La transposition ajoute des `X` de bourrage : au déchiffrement, ils restent à la fin du texte.
 - Le casseur suppose un texte français assez long (environ 450 mots).
