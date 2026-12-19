@@ -161,6 +161,8 @@ Le piège que j'ai rencontré est le **faux doigt apparent**. Avec seulement les
 
 ### Empreinte annotée (bonus)
 
+La trace a été prise dans la zone encadrée en rouge de l'empreinte de Team 42 (clé SEQUOIA), avec une rotation de −18° et un score de 0,80.
+
 ![empreinte annotée](annotee.png)
 
 
