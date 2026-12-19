@@ -111,21 +111,58 @@ Si aucun score ne dépasse 0,60, personne n'a ce doigt et la réponse est `INCON
 
 ### Tableau de tous les scores
 
-| Suspect |   Clé   | Score |
-|---------|---------|-------|
-| Team 38 | ERABLE  | 0,38  |
-| Team 24 | NOYER   | 0,30  |
-| Team 41 | CYPRES  | 0,28  |
-| Team 4  | OLIVIER | 0,25  |
+| Suspect | Clé | Score |
+|---|---|---|
+| **Team 42** | **SEQUOIA** | **0,80** |
+| Team 38 | ERABLE | 0,38 |
+| Team 49 | PIMENT | 0,35 |
+| Team inconnue | POIVRIER | 0,33 |
+| Team inconnue | JASMIN | 0,33 |
+| Team 11 | FIGUIER | 0,31 |
+| Team 24 | NOYER | 0,30 |
+| Team 21 | AMANDE | 0,28 |
+| Team 41 | CYPRES | 0,28 |
+| Team 23 | CERISIER | 0,28 |
+| Team inconnue | MIMOSA | 0,27 |
+| Team 7 | NOISETTE | 0,27 |
+| Team 26 | MYRTILLE | 0,27 |
+| Team 2 | SAFRAN | 0,27 |
+| Team 19 | ORANGER | 0,27 |
+| Team 27 | COTON | 0,26 |
+| Team 14 | VANILLE | 0,25 |
+| Team 9 | CANNELLE | 0,25 |
+| Team 4 | OLIVIER | 0,25 |
+| Team 50 | CORIANDRE | 0,24 |
+| Team 13 | GINGEMBRE | 0,24 |
 | Team 52 (nous) | ANIS | 0,24 |
+| Team 45 | MELEZE | 0,24 |
+| Team 15 | MUSCADE | 0,24 |
+| Team 18 | BASILIC | 0,23 |
+| Team 3 | TAMARIN | 0,22 |
+| Team 40 | PEUPLIER | 0,22 |
+| Team 17 | ROMARIN | 0,22 |
+| Team 35 | ORCHIDEE | 0,21 |
+| Team 29 | LILAS | 0,19 |
+
+Seuil utilisé : 0,60. Seul Team 42 le dépasse.
+
+
+## resultats
+
+- Meilleur score : 0,80
+- Coupable : Team 42 (clé SEQUOIA)
+- Message déchiffré : FELICITATIONS, DETECTIVE ! VOTRE PRIX : UN CONSEIL GRATUIT, REVISEZ LE COURS. LE CODE EST CITROUILLE.
+- Code saisi : CITROUILLE
+
 
 ### Le piège rencontré
 
-Piège rencontré : le faux doigt. Les scores de tous les suspects testés restent entre 0,24 et 0,38, bien en dessous du seuil de 0,60. Aucun suspect ne ressemble assez à la trace : elle n'appartient à personne de la promo. Il n'y a rien à déchiffrer, la réponse est INCONNU.
+Le piège que j'ai rencontré est le **faux doigt apparent**. Avec seulement les 5 empreintes de mon carnet, tous les scores étaient entre 0,24 et 0,38, sous le seuil de 0,60 : le programme répondait INCONNU. Mais le sujet précise que le coupable n'est jamais dans son propre carnet, donc ce résultat n'était pas fiable. J'ai récupéré les empreintes des autres teams sur Discord et je les ai ajoutées au dossier `suspects/` (30 suspects au total). Un seul score a dépassé le seuil : Team 42 (clé SEQUOIA) avec 0,80. Le suivant, Team 38 (ERABLE), n'a que 0,38 : les empreintes qui ressemblent à la trace restent très en dessous de celle du vrai coupable. Le déchiffrement avec la clé SEQUOIA donne une phrase lisible, ce qui confirme le résultat.
 
 ### Empreinte annotée (bonus)
 
-(Mettre ici l'image de l'empreinte du coupable avec l'endroit où la trace a été prise.)
+![empreinte annotée](annotee.png)
+
 
 ## Captures d'écran
 
